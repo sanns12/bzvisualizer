@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🌀 SORT STUDIO | Interactive Sorting Visualizer | Custom Values + High Contrast TC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', 'Fira Code', monospace;
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+            min-height: 100vh;
+            padding: 1.8rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* glassmorphic main panel */
+        .master-lab {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(12, 20, 30, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            border: 1px solid rgba(72, 187, 255, 0.35);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            padding: 1.8rem 2rem 2rem;
+            transition: all 0.3s;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(125deg, #c7e9ff, #7aaef5, #b2d4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        .tag {
+            background: #1e2a3e80;
+            border-radius: 40px;
+            padding: 0.2rem 1rem;
+            font-size: 0.75rem;
+            color: #9bc0ff;
+            font-weight: 500;
+            margin-left: 12px;
+        }
+
+        /* custom input panel — UNIQUE FEATURE */
+        .custom-input-panel {
+            background: linear-gradient(95deg, #0f1622, #0a101b);
+            margin: 1.2rem 0 1.4rem 0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 2.2rem;
+            border: 1px solid #2d405b;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+        }
+
+        .input-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .input-header label {
+            font-weight: 600;
+            background: #1f2a3f;
+            padding: 5px 14px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            color: #bbd9ff;
+        }
+
+        .value-badge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .value-input-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #0b1019;
+            padding: 10px 20px;
+            border-radius: 80px;
+        }
+
+        .value-input-group input {
+            background: #1f2b3e;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 60px;
+            color: white;
+            font-weight: 500;
+            font-family: monospace;
+            width: 110px;
+            text-align: center;
+            outline: none;
+            transition: 0.2s;
+        }
+        .value-input-group input:focus {
+            box-shadow: 0 0 0 2px #3b82f6;
+            background: #0f1a2c;
+        }
+        .apply-btn {
+            background: #2c6e9e;
+            border: none;
+            padding: 0.5rem 1.3rem;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+        .apply-btn:hover {
+            background: #3f86b9;
+            transform: scale(0.96);
+        }
+
+        .chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            align-items: center;
+        }
+        .user-chip {
+            background: #132235;
+            padding: 4px 12px;
+            border-radius: 32px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #c9e2ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .remove-chip {
+            cursor: pointer;
+            background: #4a2e3c;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: 0.1s;
+        }
+        .remove-chip:hover {
+            background: #ff5e6e;
+        }
+
+        /* canvas area */
+        .canvas-env {
+            background: #050a13;
+            border-radius: 2rem;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            box-shadow: inset 0 0 15px #00000040, 0 10px 20px -3px black;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #03070f;
+            border-radius: 1.2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* ========== TIME COMPLEXITY CARD - HIGH CONTRAST WHITE TEXT ========== */
+        .complexity-dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #0a101cd9;
+            backdrop-filter: blur(4px);
+            padding: 12px 24px;
+            border-radius: 48px;
+            margin: 12px 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            gap: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .comp-item {
+            color: white !important;
+            text-shadow: 0 1px 2px black;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 5px 14px;
+            border-radius: 32px;
+            letter-spacing: 0.3px;
+            font-family: 'JetBrains Mono', monospace;
+            backdrop-filter: blur(2px);
+        }
+        .comp-item span {
+            color: #f5ffb2 !important;
+            font-weight: 800;
+            background: #00000066;
+            padding: 2px 8px;
+            border-radius: 24px;
+            margin-left: 4px;
+        }
+        .algo-name-badge {
+            background: #1b2b44;
+            color: white;
+            padding: 5px 16px;
+            border-radius: 32px;
+            font-weight: bold;
+        }
+
+        .ctrl-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+            margin: 1.5rem 0 0.8rem;
+        }
+
+        button, .speed-wrap {
+            background: #1e2a3c;
+            border: none;
+            font-family: 'Poppins', monospace;
+            font-weight: 600;
+            padding: 0.6rem 1.3rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            color: #eef5ff;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px black;
+        }
+        button:active { transform: scale(0.96); }
+        button:hover:not(:disabled) {
+            background: #2e4a6e;
+            transform: translateY(-2px);
+        }
+        .primary {
+            background: #0057a3;
+            border-bottom: 2px solid #5fbcff;
+        }
+        .danger {
+            background: #8b2c3d;
+        }
+        select {
+            background: #172433;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        input[type="range"] {
+            width: 140px;
+            cursor: pointer;
+        }
+        .status {
+            text-align: center;
+            background: #000000aa;
+            padding: 10px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            margin-top: 12px;
+            color: #f0f3ff;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1.4rem;
+            color: #b8ceff;
+        }
+        @media (max-width: 700px) {
+            .master-lab { padding: 1rem; }
+            button { padding: 0.4rem 0.9rem; }
+            .comp-item { font-size: 0.65rem; padding: 3px 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="master-lab">
+    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center;">
+        <h1>🎛️ SORT STUDIO <span class="tag">bubble · selection · insertion</span></h1>
+        <div style="display: flex; gap: 10px;">
+            <select id="algoPicker">
+                <option value="bubble">🌀 BUBBLE SORT</option>
+                <option value="selection">✨ SELECTION SORT</option>
+                <option value="insertion">⚡ INSERTION SORT</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- UNIQUE FEATURE: USER CUSTOM VALUES INPUT (dynamic array editing) -->
+    <div class="custom-input-panel">
+        <div class="input-header">
+            <label>🎨 UNIQUE FEATURE: Custom Value Editor</label>
+            <span style="font-size: 0.7rem; color:#bbddff;">→ Add / remove numbers, build your own sequence!</span>
+        </div>
+        <div class="value-badge">
+            <div class="value-input-group">
+                <input type="number" id="newValueInput" placeholder="e.g., 42" value="55">
+                <button id="addValueBtn" class="apply-btn">➕ ADD VALUE</button>
+                <button id="setArrayBtn" class="apply-btn" style="background:#284b6b;">🔁 REPLACE ALL</button>
+                <button id="resetDefaultBtn" class="apply-btn" style="background:#3e2c3b;">🎲 RANDOM RESET</button>
+            </div>
+        </div>
+        <div class="chip-list" id="userValueChips">
+            <!-- dynamic chips will appear here -->
+        </div>
+        <div style="font-size: 0.7rem; margin-top: 8px; opacity:0.85; color:#b8d0ff;">💡 Tip: edit values manually, then press "REPLACE ALL" to visualize sorting steps instantly!</div>
+    </div>
+
+    <div class="canvas-env">
+        <canvas id="sortCanvas" width="1100" height="420" style="width:100%; height:auto; aspect-ratio:1100/420"></canvas>
+        <!-- TIME COMPLEXITY PANEL - HIGH CONTRAST & WHITE TEXT -->
+        <div class="complexity-dashboard" id="compCard">
+            <div class="comp-item">⏱️ BEST: <span>O(n)</span></div>
+            <div class="comp-item">📊 AVG: <span>O(n²)</span></div>
+            <div class="comp-item">🐢 WORST: <span>O(n²)</span></div>
+            <div class="comp-item">💾 SPACE: <span>O(1)</span></div>
+            <div class="algo-name-badge">🔍 BUBBLE SORT</div>
+        </div>
+    </div>
+
+    <div class="ctrl-group">
+        <div style="display: flex; gap: 8px;">
+            <button id="prevBtn">◀ PREV</button>
+            <button id="nextBtn">NEXT ▶</button>
+        </div>
+        <button id="resetStepsBtn">🔄 RESET STEPS</button>
+        <div class="speed-wrap">
+            <span>🐢</span>
+            <input type="range" id="speedCtrl" min="0" max="100" value="60">
+            <span>🐇</span>
+        </div>
+        <button id="autoPlayBtn" class="primary">▶ AUTO PLAY</button>
+        <button id="stopAutoBtn" class="danger">⏹️ STOP</button>
+    </div>
+    <div class="status" id="statusMsg">
+        ✅ Ready | Use custom values, then click NEXT/PREV to walk through sort steps.
+    </div>
+    <footer>
+        🧠 UNIQUE: user-defined array values + visual chips + editable list | comparing/swapping ghost effects + high-contrast Time Complexity (white/bright)
+    </footer>
+</div>
+
+<script>
+    (function(){
+        // ---------- GLOBALS ----------
+        const canvas = document.getElementById('sortCanvas');
+        const ctx = canvas.getContext('2d');
+        let currentArray = [];       // actual numbers
+        let stepsList = [];          // { array, compareIdx, swapIdx, description }
+        let currentStepIdx = 0;
+        let currentAlgorithm = 'bubble';   // bubble, selection, insertion
+        let autoTimer = null;
+        let autoActive = false;
+        let stepDelay = 360;          // ms
+
+        // complexity map (enhanced with readable values)
+        const complexityMap = {
+            bubble: { best: "O(n)", avg: "O(n²)", worst: "O(n²)", space: "O(1)" },
+            selection: { best: "O(n²)", avg: "O(n²)", worst: "O(n²)", space: "O(1)" },
+            insertion: { best: "O(n)", avg: "O(n²)", worst: "O(n²)", space: "O(1)" }
+        };
+
+        // ------------- SORT STEP GENERATORS (detailed frames) -------------
+        function generateBubbleSteps(arr){
+            let steps = [];
+            let copy = [...arr];
+            let n = copy.length;
+            steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: "Initial array (Bubble sort)" });
+            for(let i=0; i<n-1; i++){
+                let swapped = false;
+                for(let j=0; j<n-i-1; j++){
+                    steps.push({ array: [...copy], compareIdx: j, swapIdx: -1, description: `Compare ${copy[j]} & ${copy[j+1]}` });
+                    if(copy[j] > copy[j+1]){
+                        [copy[j], copy[j+1]] = [copy[j+1], copy[j]];
+                        swapped = true;
+                        steps.push({ array: [...copy], compareIdx: -1, swapIdx: j, description: `Swapped → ${copy[j]} ↔ ${copy[j+1]}` });
+                    }
+                }
+                if(!swapped) break;
+                steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: `Pass ${i+1} finished` });
+            }
+            steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: "✅ Bubble sorted!" });
+            return steps;
+        }
+
+        function generateSelectionSteps(arr){
+            let steps = [];
+            let copy = [...arr];
+            let n = copy.length;
+            steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: "Selection sort start" });
+            for(let i=0; i<n-1; i++){
+                let minIdx = i;
+                steps.push({ array: [...copy], compareIdx: i, swapIdx: -1, description: `Assume min at index ${i} (${copy[i]})` });
+                for(let j=i+1; j<n; j++){
+                    steps.push({ array: [...copy], compareIdx: j, swapIdx: -1, description: `Compare min ${copy[minIdx]} with ${copy[j]}` });
+                    if(copy[j] < copy[minIdx]){
+                        minIdx = j;
+                        steps.push({ array: [...copy], compareIdx: minIdx, swapIdx: -1, description: `New min → index ${minIdx} val ${copy[minIdx]}` });
+                    }
+                }
+                if(minIdx !== i){
+                    [copy[i], copy[minIdx]] = [copy[minIdx], copy[i]];
+                    steps.push({ array: [...copy], compareIdx: -1, swapIdx: i, description: `Swapped index ${i} with min index ${minIdx}` });
+                } else {
+                    steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: `No swap needed, min already at ${i}` });
+                }
+            }
+            steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: "✨ Selection sort done" });
+            return steps;
+        }
+
+        function generateInsertionSteps(arr){
+            let steps = [];
+            let copy = [...arr];
+            let n = copy.length;
+            steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: "Insertion sort: build sorted zone" });
+            for(let i=1; i<n; i++){
+                let key = copy[i];
+                let j = i-1;
+                steps.push({ array: [...copy], compareIdx: i, swapIdx: -1, description: `Pick key = ${key} (index ${i})` });
+                while(j >= 0 && copy[j] > key){
+                    steps.push({ array: [...copy], compareIdx: j, swapIdx: -1, description: `Shift ${copy[j]} → right` });
+                    copy[j+1] = copy[j];
+                    steps.push({ array: [...copy], compareIdx: -1, swapIdx: j+1, description: `Shifted right at ${j+1}` });
+                    j--;
+                }
+                copy[j+1] = key;
+                if(j+1 !== i) steps.push({ array: [...copy], compareIdx: -1, swapIdx: j+1, description: `Inserted ${key} at position ${j+1}` });
+                else steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: `Key ${key} already in correct place` });
+            }
+            steps.push({ array: [...copy], compareIdx: -1, swapIdx: -1, description: "🏁 Insertion sort complete" });
+            return steps;
+        }
+
+        function regenerateStepsFromArray(arr, algo){
+            if(algo === 'bubble') return generateBubbleSteps(arr);
+            if(algo === 'selection') return generateSelectionSteps(arr);
+            return generateInsertionSteps(arr);
+        }
+
+        // Update chips and current array preview
+        function updateChipsAndArray(newArray){
+            currentArray = [...newArray];
+            const chipsDiv = document.getElementById('userValueChips');
+            chipsDiv.innerHTML = '';
+            currentArray.forEach((val, idx) => {
+                const chip = document.createElement('div');
+                chip.className = 'user-chip';
+                chip.innerHTML = `${val} <span class="remove-chip" data-idx="${idx}">✖</span>`;
+                chipsDiv.appendChild(chip);
+            });
+            // attach remove events
+            document.querySelectorAll('.remove-chip').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(el.getAttribute('data-idx'), 10);
+                    if(!isNaN(idx) && currentArray.length > 1){
+                        currentArray.splice(idx, 1);
+                        syncArrayAndRegenerate();
+                    } else if(currentArray.length <= 1){
+                        alert("Keep at least one value!");
+                    }
+                });
+            });
+        }
+
+        function syncArrayAndRegenerate(){
+            if(currentArray.length === 0) currentArray = [42, 23, 74, 11, 65];
+            const newSteps = regenerateStepsFromArray(currentArray, currentAlgorithm);
+            stepsList = newSteps;
+            currentStepIdx = 0;
+            drawCanvasFromStep();
+            updateStatusMsg();
+            updateComplexityPanel();
+            if(autoActive) stopAutoMode();
+        }
+
+        // Replace all: Create fresh array based on input number variation (unique interactive)
+        function replaceFromCustomValues(){
+            const rawInput = document.getElementById('newValueInput').value;
+            let baseVal = parseInt(rawInput, 10);
+            if(isNaN(baseVal)) baseVal = 50;
+            let newArr = [];
+            let len = Math.min(14, Math.max(6, Math.floor(Math.random() * 8) + 6));
+            for(let i=0;i<len;i++){
+                let variation = baseVal + (Math.floor(Math.random() * 31) - 15);
+                newArr.push(Math.max(8, Math.min(120, variation)));
+            }
+            updateChipsAndArray(newArr);
+            syncArrayAndRegenerate();
+        }
+
+        function addValueToArray(){
+            const valInput = document.getElementById('newValueInput');
+            let newVal = parseInt(valInput.value, 10);
+            if(isNaN(newVal)) newVal = 45;
+            newVal = Math.min(140, Math.max(5, newVal));
+            currentArray.push(newVal);
+            updateChipsAndArray(currentArray);
+            syncArrayAndRegenerate();
+            valInput.value = newVal+1;
+        }
+
+        function randomResetArray(){
+            let size = Math.floor(Math.random() * 14) + 8;
+            let randArr = [];
+            for(let i=0;i<size;i++) randArr.push(Math.floor(Math.random() * 95) + 12);
+            updateChipsAndArray(randArr);
+            syncArrayAndRegenerate();
+        }
+
+        // DRAWING with pointer effects
+        function drawCanvasFromStep(){
+            if(!stepsList.length) return;
+            const step = stepsList[currentStepIdx];
+            const data = step.array;
+            const compIdx = step.compareIdx !== undefined ? step.compareIdx : -1;
+            const swapIdx = step.swapIdx !== undefined ? step.swapIdx : -1;
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const n = data.length;
+            if(n===0) return;
+            const maxVal = Math.max(...data, 100);
+            const barWidth = Math.max(18, (w - 60) / n * 0.85);
+            const startX = (w - (barWidth * n)) / 2;
+            for(let i=0;i<n;i++){
+                let barHeight = (data[i] / maxVal) * (h - 80);
+                let x = startX + i * barWidth;
+                let y = h - 30 - barHeight;
+                let color = "#3d6cb0";
+                if(compIdx === i) color = "#ffaa44";
+                if(swapIdx === i) color = "#ff6b7c";
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, barWidth-3, barHeight);
+                ctx.fillStyle = "#f0f9ff";
+                ctx.font = "bold 11px 'JetBrains Mono'";
+                ctx.shadowBlur = 0;
+                ctx.fillText(data[i], x+4, y-4);
+            }
+            if(compIdx !== -1 && compIdx < n){
+                ctx.beginPath();
+                let xPos = startX + compIdx * barWidth + barWidth/2;
+                ctx.moveTo(xPos, 12);
+                ctx.lineTo(xPos-6, 24);
+                ctx.lineTo(xPos+6, 24);
+                ctx.fillStyle = "#ffd966dd";
+                ctx.fill();
+                ctx.fillStyle = "#ffc107";
+                ctx.font = "bold 12px monospace";
+                ctx.fillText("⚡", xPos-8, 22);
+            }
+            ctx.fillStyle = "#f0f9ff";
+            ctx.font = "10px monospace";
+            ctx.fillText(`📌 ${step.description || "step"}  (${currentStepIdx+1}/${stepsList.length})`, 15, h-12);
+        }
+
+        function nextStep(){
+            if(autoActive) return;
+            if(stepsList.length && currentStepIdx < stepsList.length-1){
+                currentStepIdx++;
+                drawCanvasFromStep();
+                updateStatusMsg();
+            } else if(currentStepIdx === stepsList.length-1){
+                updateStatusMsg("🏆 End of sorting steps! Reset or change array.");
+            }
+        }
+        function prevStep(){
+            if(autoActive) return;
+            if(currentStepIdx > 0){
+                currentStepIdx--;
+                drawCanvasFromStep();
+                updateStatusMsg();
+            }
+        }
+        function resetSteps(){
+            if(autoActive) stopAutoMode();
+            if(currentArray.length){
+                const freshSteps = regenerateStepsFromArray(currentArray, currentAlgorithm);
+                stepsList = freshSteps;
+                currentStepIdx = 0;
+                drawCanvasFromStep();
+                updateStatusMsg();
+            }
+        }
+
+        function updateStatusMsg(custom){
+            const div = document.getElementById('statusMsg');
+            if(custom) { div.innerHTML = custom; return; }
+            if(stepsList.length){
+                let desc = stepsList[currentStepIdx]?.description || "";
+                div.innerHTML = `🎯 ${desc} | algo: ${currentAlgorithm.toUpperCase()} | step ${currentStepIdx+1}/${stepsList.length}`;
+            } else { div.innerHTML = "✨ use custom values & next/prev";}
+        }
+        
+        // HIGH CONTRAST TIME COMPLEXITY UPDATER (white + bright yellow spans)
+        function updateComplexityPanel(){
+            const c = complexityMap[currentAlgorithm];
+            const panel = document.getElementById('compCard');
+            panel.innerHTML = `
+                <div class="comp-item">⏱️ BEST: <span>${c.best}</span></div>
+                <div class="comp-item">📊 AVG: <span>${c.avg}</span></div>
+                <div class="comp-item">🐢 WORST: <span>${c.worst}</span></div>
+                <div class="comp-item">💾 SPACE: <span>${c.space}</span></div>
+                <div class="algo-name-badge">🔍 ${currentAlgorithm.toUpperCase()} SORT</div>
+            `;
+        }
+
+        function changeAlgoHandler(){
+            if(autoActive) stopAutoMode();
+            currentAlgorithm = document.getElementById('algoPicker').value;
+            const newSteps = regenerateStepsFromArray(currentArray, currentAlgorithm);
+            stepsList = newSteps;
+            currentStepIdx = 0;
+            drawCanvasFromStep();
+            updateComplexityPanel();
+            updateStatusMsg();
+        }
+
+        // auto-play management
+        function startAuto(){
+            if(autoActive) return;
+            if(stepsList.length === 0) return;
+            autoActive = true;
+            function stepLoop(){
+                if(!autoActive) return;
+                if(currentStepIdx < stepsList.length-1){
+                    currentStepIdx++;
+                    drawCanvasFromStep();
+                    updateStatusMsg();
+                    autoTimer = setTimeout(stepLoop, stepDelay);
+                } else {
+                    stopAutoMode();
+                    updateStatusMsg("✅ Auto-play finished!");
+                }
+            }
+            stepLoop();
+        }
+        function stopAutoMode(){
+            if(autoTimer) clearTimeout(autoTimer);
+            autoActive = false;
+            autoTimer = null;
+        }
+        function updateSpeed(){
+            const s = document.getElementById('speedCtrl').value;
+            stepDelay = Math.max(40, 800 - (s * 7.4));
+            if(autoActive){
+                stopAutoMode();
+                startAuto();
+            }
+        }
+
+        function handleResize(){
+            const container = canvas.parentElement;
+            let w = Math.min(1100, container.clientWidth-20);
+            canvas.width = w;
+            canvas.height = 420;
+            drawCanvasFromStep();
+        }
+
+        // initialization
+        function init(){
+            // default array
+            currentArray = [78, 34, 92, 12, 45, 67, 23, 89, 56];
+            updateChipsAndArray(currentArray);
+            currentAlgorithm = 'bubble';
+            stepsList = generateBubbleSteps(currentArray);
+            currentStepIdx = 0;
+            drawCanvasFromStep();
+            updateComplexityPanel();
+            updateStatusMsg();
+            
+            // event listeners
+            document.getElementById('nextBtn').addEventListener('click', nextStep);
+            document.getElementById('prevBtn').addEventListener('click', prevStep);
+            document.getElementById('resetStepsBtn').addEventListener('click', resetSteps);
+            document.getElementById('autoPlayBtn').addEventListener('click', startAuto);
+            document.getElementById('stopAutoBtn').addEventListener('click', stopAutoMode);
+            document.getElementById('speedCtrl').addEventListener('input', updateSpeed);
+            document.getElementById('algoPicker').addEventListener('change', changeAlgoHandler);
+            document.getElementById('addValueBtn').addEventListener('click', addValueToArray);
+            document.getElementById('setArrayBtn').addEventListener('click', replaceFromCustomValues);
+            document.getElementById('resetDefaultBtn').addEventListener('click', randomResetArray);
+            window.addEventListener('resize', () => { handleResize(); });
+            setTimeout(handleResize, 100);
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
